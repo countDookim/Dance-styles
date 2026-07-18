@@ -2,9 +2,9 @@
 Phase 3.5 - grouped importance + drop-and-retrain feature reduction.
 Reuses the Phase-2 harness, so every number is comparable to the Phase-3 leaderboard.
 
-  python phase35.py blocks   # rhythm/timbre/chroma/bpm_abs ablation (the confound test)
-  python phase35.py lofo     # leave-one-feature-out importance, ranked
-  python phase35.py prune    # drop the audit-inert features, verify pruned set vs rf reference
+  python feature_reduction.py blocks   # rhythm/timbre/chroma/bpm_abs ablation (the confound test)
+  python feature_reduction.py lofo     # leave-one-feature-out importance, ranked
+  python feature_reduction.py prune    # drop the audit-inert features, verify pruned set vs rf reference
 """
 import sys
 from sklearn.ensemble import RandomForestClassifier
@@ -47,14 +47,17 @@ DEAD = ([f"chroma_cqt_mean_{i}" for i in range(12)]
            "beat_bpm", "librosa_tempo"])
 
 
-def prune():
-    kept = [f for f in ALL_FEATURES if f not in DEAD]
-    print(f"dropping {len(DEAD)} audit-inert features -> {len(kept)} kept\n"
-          f"reference (rf, all features): macro-F1 0.975  (CI 0.941-0.994)")
+def prune(kept, label):
+    print(f"{label}: {len(kept)} features kept ({len(ALL_FEATURES) - len(kept)} dropped)\n"
+          f"reference (rf, all 58): macro-F1 0.975 (CI 0.941-0.994)")
     X, y, g = load_closed_set(features=kept)
-    evaluate(y, loso_oof(rf(), X, y, g), g, name="rf_pruned", plot=False)
+    evaluate(y, loso_oof(rf(), X, y, g), g, name=label, plot=False)
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "blocks"
-    {"blocks": blocks, "lofo": lofo, "prune": prune}[cmd]()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "prune"
+    {
+        "blocks": blocks,
+        "lofo": lofo,
+        "prune": lambda: prune(FEATURE_BLOCKS["rhythm"], "rf_rhythm12"),
+    }[cmd]()
