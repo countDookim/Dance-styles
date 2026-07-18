@@ -105,7 +105,7 @@ def distance_detector(Xc, gc, Xo, scenes):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--features", choices=list(FEATURE_SETS), default="rhythm",
+    ap.add_argument("--features", choices=list(FEATURE_SETS), default="all",
                     help="column set to score (default: rhythm, the Phase 3.5 pick). "
                          "'all' uses every feature and is the harder, more honest test "
                          "since pruning to rhythm-only was tuned for closed-set macro-F1, "
