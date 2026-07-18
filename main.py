@@ -45,7 +45,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("models", nargs="*", help="model names, or empty for all")
     ap.add_argument("--list", action="store_true", help="list available models")
-    ap.add_argument("--features", choices=list(FEATURE_SETS), default="rhythm",
+    ap.add_argument("--features", choices=list(FEATURE_SETS), default="all",
                     help="column set to train on (default: rhythm, the Phase 3.5 pick)")
     args = ap.parse_args()
 
